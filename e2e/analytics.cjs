@@ -71,7 +71,7 @@ const EMPTY = { days: 30, current: { visitors: 0, page_views: 0, visits: 0, view
   let { ctx, p, asked } = await setup((r, n) => json(r, FIG(n)));
   await p.goto(BASE + '#analytics');
   await p.waitForSelector('#h-account');
-  ok('signed out: sign-in screen instead of Analytics', (await p.textContent('#h-account')) === 'Sign in to Accessible by Default' && !(await p.isVisible('#h-analytics')) && !(await p.isVisible('nav.rail')));
+  ok('signed out: sign-in screen instead of Analytics', (await p.textContent('#h-account')) === 'Sign in' && !(await p.isVisible('#h-analytics')) && !(await p.isVisible('nav.rail')));
   ok('signed out: figures never requested', asked.length === 0);
 
   // Signed in with data

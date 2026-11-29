@@ -16,7 +16,7 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   // 1. Signed out: the invite-only sign-in screen, form, validation (no network needed)
   let ctx = await b.newContext({ ignoreHTTPSErrors: true }); let p = await ctx.newPage(); track(p);
   await p.goto(BASE + '#role'); await p.waitForSelector('#h-account');
-  ok('signed out: sign-in screen instead of the hub', (await p.textContent('#h-account')) === 'Sign in to Accessible by Default' && !(await p.isVisible('#h-role')));
+  ok('signed out: sign-in screen instead of the hub', (await p.textContent('#h-account')) === 'Sign in' && !(await p.isVisible('#h-role')));
   ok('signed out: no menu and no header links', !(await p.isVisible('nav.rail')) && (await p.$$('header .acc-link')).length === 0);
   ok('tab title says Sign in', (await p.title()).startsWith('Sign in'));
   await p.click('button[type=submit]');

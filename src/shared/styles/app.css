@@ -1938,8 +1938,105 @@ footer.site {
   margin-top: var(--sp-1);
 }
 
-/* Invite-only gate: no side menu, the form centred in the content column */
-.shell-gated {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 48rem;
+/* Sign-in landing (invite-only first screen): what the hub does, then the form */
+.si {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border-top: 4px solid var(--accent);
+}
+.si-intro {
+  background: var(--subtle);
+  padding-block: clamp(2rem, 7vw, 5rem);
+  padding-left: max(clamp(16px, 6vw, 5rem), env(safe-area-inset-left, 0px));
+  padding-right: clamp(16px, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-5);
+}
+.si-eyebrow {
+  font-size: var(--s-xs);
+  font-weight: var(--w-med);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.si-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--heading);
+  text-wrap: balance;
+}
+.si-title span {
+  color: var(--brand);
+}
+.si-lede {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--s-lg);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.si-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 34rem;
+}
+.si-points li {
+  display: grid;
+  gap: var(--sp-1);
+  padding-left: var(--sp-4);
+  border-left: 3px solid var(--accent);
+}
+.si-points b {
+  color: var(--heading);
+}
+.si-points span {
+  color: var(--ink);
+}
+.si-note {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--s-xs);
+  color: var(--muted);
+}
+.si-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(2rem, 7vw, 5rem);
+  padding-left: clamp(16px, 5vw, 4rem);
+  padding-right: max(clamp(16px, 6vw, 5rem), env(safe-area-inset-right, 0px));
+  background: var(--white);
+  min-width: 0;
+}
+.si-card:focus {
+  outline: none;
+}
+.si-card > .view {
+  width: 100%;
+  max-width: 26rem;
+}
+.si-card .acc-form {
+  max-width: none;
+}
+@media (max-width: 52rem) {
+  .si {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .si-intro {
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    gap: var(--sp-4);
+  }
+  .si-card {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
 }

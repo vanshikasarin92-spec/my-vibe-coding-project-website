@@ -4,9 +4,9 @@ export const ACCOUNT_COPY = {
   heading: 'Your account',
   intro:
     'Your role, completed actions and checklist ticks are saved to your account and follow you across devices.',
-  gateHeading: 'Sign in to Accessible by Default',
+  gateHeading: 'Sign in',
   gateIntro:
-    'This hub is for invited Design & Engineering colleagues. Log in, or choose Sign up to create your password if your email has been added.',
+    'Use the email the hub owner added. First time here? Choose Sign up to create your password.',
   noAccessHeading: "You don't have access yet",
   noAccessBody: (email) =>
     `You're signed in as ${email}, but this hub is invite-only and that email isn't on the access list. Ask the hub owner to add it, then select Check again.`,

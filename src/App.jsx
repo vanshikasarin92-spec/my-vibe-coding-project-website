@@ -11,6 +11,7 @@ import { usePageTracking } from './shared/hooks/usePageTracking.js';
 import { useAccess } from './shared/hooks/useAccess.js';
 import { canSeeHub } from './shared/logic/access.js';
 import NoAccess from './features/account/NoAccess.jsx';
+import SignInScreen from './features/account/SignInScreen.jsx';
 import YourRole from './features/your-role/YourRole.jsx';
 import Overview from './features/overview/Overview.jsx';
 import News from './features/news/News.jsx';
@@ -71,7 +72,7 @@ export default function App() {
 
   if (!open) {
     return (
-      <Layout view="signin" gated>
+      <SignInScreen>
         {access.status === 'signed-out' ? (
           <Account gate />
         ) : (
@@ -82,7 +83,7 @@ export default function App() {
             onRetry={access.retry}
           />
         )}
-      </Layout>
+      </SignInScreen>
     );
   }
 
