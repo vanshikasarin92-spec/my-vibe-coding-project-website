@@ -81,7 +81,8 @@ const json = (route, body, status = 200) =>
 
 async function hubReply(route) {
   const url = route.request().url();
-  if (url.includes('/rpc/has_access')) return json(route, true).then(() => true);
+  if (url.includes('/rpc/has_access') || url.includes('/rpc/is_admin'))
+    return json(route, true).then(() => true);
   if (route.request().method() === 'GET' && url.includes('/rest/v1/news_items')) {
     const c = await loadContent();
     return json(route, c.news).then(() => true);
@@ -106,8 +107,11 @@ async function invitedBase(page) {
   });
 }
 
-// For a test's own catch-all handler: answer the access check, nothing else.
+// For a test's own catch-all handler: answer the access and admin checks, nothing else.
+// The test person is on the list and an admin (sees Analytics).
 const accessReply = (route) =>
-  route.request().url().includes('/rpc/has_access') ? json(route, true).then(() => true) : null;
+  /\/rpc\/(has_access|is_admin)/.test(route.request().url())
+    ? json(route, true).then(() => true)
+    : null;
 
 module.exports = { REF, gateUser, signedIn, hubReply, invitedBase, accessReply, loadContent };

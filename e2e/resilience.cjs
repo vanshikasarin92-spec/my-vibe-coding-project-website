@@ -60,7 +60,7 @@ const hang = () => {}; // a route handler that never answers
     await p.fill('#acc-email', 'pat@example.com');
     await p.fill('#acc-password', 'correct-horse-1');
     await p.click('button[type=submit]');
-    await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
+    await p.waitForSelector('#h-role', { timeout: 10000 }); // signing in lands on Your role
     return { log, invites };
   };
 
@@ -78,7 +78,7 @@ const hang = () => {}; // a route handler that never answers
   await p.route('**/auth/v1/**', (r) => json(r, { access_token: 't', token_type: 'bearer', expires_in: 3600, expires_at: now() + 3600, refresh_token: 'r', user: USER }));
   await p.route('**/rest/v1/**', (r) => accessReply(r) || json(r, r.request().method() === 'GET' ? [] : null));
   await p.click('.acc-errors button:has-text("Retry")');
-  await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
+  await p.waitForSelector('#h-role', { timeout: 10000 }); // signing in lands on Your role
   ok('Retry signs in once the network is back', true);
   await ctx.close();
 

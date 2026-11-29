@@ -294,7 +294,14 @@ ok('page views: time on page capped at 30 minutes', (await one(`select duration_
 await db.exec(`update public.page_views set duration_ms = 5000 where id = '${P(3)}'`);
 await db.exec(`insert into public.page_views (id, visitor_id, session_id, page) values ('${P(5)}', '${V2}', '${S2}', 'role')`);
 await db.exec(`update public.page_views set started_at = now() - interval '35 days', session_id = '${S1}' where id = '${P(5)}'`); // previous period
+// Admins only: B is on the access list but not an admin; A is made an admin.
+await as('authenticated', B);
+ok('admin: a listed person who is not an admin is not one', (await one('select public.is_admin() as ok'))[0].ok === false);
+ok('admin: non-admins get no analytics', (await one('select public.site_analytics(30) as j'))[0].j === null);
+await db.exec('reset role');
+await db.exec(`update public.access_list set is_admin = true where email = 'a@example.com'`);
 await as('authenticated', A);
+ok('admin: the admin is one', (await one('select public.is_admin() as ok'))[0].ok === true);
 const an = (await one(`select public.site_analytics(30) as j`))[0].j;
 const c = an.current, pr = an.previous;
 ok('analytics: visitors 2, page views 3, visits 2', c.visitors === 2 && c.page_views === 3 && c.visits === 2, JSON.stringify(c));

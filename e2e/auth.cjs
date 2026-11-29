@@ -63,6 +63,11 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   await p.goto(BASE + '#account'); await p.waitForSelector('#acc-email');
   await p.fill('#acc-email', 'pat@example.com'); await p.fill('#acc-password', 'correct-horse-1');
   await p.click('button[type=submit]');
+  await p.waitForSelector('#h-role', { timeout: 10000 });
+  ok('signing in from the account page lands on Your role', (await p.evaluate(() => location.hash)) === '#role');
+  ok('header has only the account link', (await p.$$('header .acc-link')).length === 1 && (await p.$$('header .chip')).length === 0);
+  ok('admin sees Analytics in the menu', await p.isVisible('nav a[href="#analytics"]'));
+  await p.goto(BASE + '#account');
   await p.waitForSelector('.acc-saved', { timeout: 10000 });
   const summary = (await p.innerText('.acc-saved')).replace(/\s+/g, ' ');
   ok('signed in: summary shows own saved records', summary.includes('Product owner') && /Actions done 1/.test(summary) && /ticked 1/.test(summary), '| ' + summary);
@@ -125,6 +130,9 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   await p.click('button:has-text("Check again")');
   await p.waitForSelector('#h-news', { timeout: 10000 });
   ok('added to the list: Check again opens the hub on the page they asked for', await p.isVisible('nav.rail'));
+  ok('not an admin: no Analytics in the menu', !(await p.isVisible('nav a[href="#analytics"]')));
+  await p.goto(BASE + '#analytics'); await p.waitForTimeout(800);
+  ok('not an admin: the Analytics address shows Your role instead', (await p.isVisible('#h-role')) && !(await p.isVisible('#h-analytics')));
   ok('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(`\n${pass} passed, ${fail} failed`);

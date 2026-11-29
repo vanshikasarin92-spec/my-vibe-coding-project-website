@@ -18,3 +18,22 @@ export function accessStatus(authStatus, check) {
 }
 
 export const canSeeHub = (status) => status === 'open' || status === 'granted';
+
+// Pages only admins see (marked `admin: true` in the route list).
+export function routesFor(routes, isAdmin) {
+  return routes.filter((r) => isAdmin || !r.admin);
+}
+
+// The page to show: an admin-only page asked for by someone else shows the
+// landing page instead.
+export function allowedView(view, routes, isAdmin, landing) {
+  const r = routes.find((x) => x.id === view);
+  return r && r.admin && !isAdmin ? landing : view;
+}
+
+// Where to go right after signing in on the sign-in screen: the landing page,
+// unless the person followed a link to a particular page.
+export function afterSignIn(hash, landing) {
+  const h = (hash || '').replace(/^#/, '');
+  return !h || h === 'account' ? landing : null;
+}

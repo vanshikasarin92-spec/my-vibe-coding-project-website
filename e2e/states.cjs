@@ -146,6 +146,8 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
     await p.goto(BASE + '#account'); await p.waitForSelector('#acc-email');
     await p.fill('#acc-email', 'pat@example.com'); await p.fill('#acc-password', 'correct-horse-1');
     await p.click('button[type=submit]');
+    await p.waitForSelector('#h-role', { timeout: 10000 }); // signing in lands on Your role
+    await p.goto(BASE + '#account');
     return writes;
   };
 

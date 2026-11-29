@@ -64,7 +64,7 @@ const EMPTY = { days: 30, current: { visitors: 0, page_views: 0, visits: 0, view
     await p.fill('#acc-email', 'pat@example.com');
     await p.fill('#acc-password', 'correct-horse-1');
     await p.click('button[type=submit]');
-    await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
+    await p.waitForSelector('#h-role', { timeout: 10000 }); // signing in lands on Your role
   };
 
   // Signed out: the invite-only sign-in screen, not the page

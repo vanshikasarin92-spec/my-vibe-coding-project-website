@@ -1,16 +1,9 @@
-// Site-wide content: name, header chips, update date, footer and contrast swatches.
+// Site-wide content: name, header account link, footer and contrast swatches.
 
 export const SITE = {
   name: 'Accessible by Default',
   eyebrow: 'Design & Engineering · Digital accessibility hub',
-  updated: 'Updated 3 Nov 2026',
-  analytics: 'Analytics', // header link to #analytics
   account: { signIn: 'Sign in', signedIn: 'Your account' },
-  chips: [
-    { text: 'ACA standard: CAN/ASC-EN 301 549:2024', kind: 'req' },
-    { text: 'Build target: WCAG 2.2 AA', kind: 'target' },
-    { text: 'Web · iOS · Android' },
-  ],
   railNote:
     'Not legal advice. Confirm which obligations apply to a product with Legal and the Accessibility office.',
   footer:

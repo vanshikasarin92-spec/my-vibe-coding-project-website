@@ -9,7 +9,7 @@ import { pageTitle } from './shared/logic/navigation.js';
 import { useHashRoute } from './shared/hooks/useHashRoute.js';
 import { usePageTracking } from './shared/hooks/usePageTracking.js';
 import { useAccess } from './shared/hooks/useAccess.js';
-import { canSeeHub } from './shared/logic/access.js';
+import { canSeeHub, routesFor, allowedView, afterSignIn } from './shared/logic/access.js';
 import NoAccess from './features/account/NoAccess.jsx';
 import SignInScreen from './features/account/SignInScreen.jsx';
 import YourRole from './features/your-role/YourRole.jsx';
@@ -50,12 +50,28 @@ export default function App() {
   const view = useHashRoute(ROUTE_IDS, DEFAULT_ROUTE);
   const access = useAccess(); // invite-only: signed in and on the access list
   const open = canSeeHub(access.status);
-  usePageTracking(open ? view : 'signin'); // anonymous page-view counts for #analytics
+  // Analytics is for admins only: hidden from the menu, and its address shows
+  // the landing page (Your role) for everyone else.
+  const menu = routesFor(ROUTES, access.isAdmin);
+  const shown = allowedView(view, ROUTES, access.isAdmin, DEFAULT_ROUTE);
+  usePageTracking(open ? shown : 'signin'); // anonymous page-view counts for #analytics
   const firstRender = useRef(true);
+
+  // Right after signing in on the sign-in screen, go to the landing page (Your
+  // role), unless the person followed a link to a particular page.
+  const signingIn = useRef(false);
+  useEffect(() => {
+    if (access.status === 'signed-out') signingIn.current = true;
+    else if (open && signingIn.current) {
+      signingIn.current = false;
+      const to = afterSignIn(window.location.hash, DEFAULT_ROUTE);
+      if (to) window.location.hash = '#' + to;
+    }
+  }, [access.status, open]);
 
   useEffect(() => {
     document.title = open
-      ? pageTitle([...ROUTES, ...EXTRA_ROUTES], view, DEFAULT_ROUTE, SITE.name)
+      ? pageTitle([...ROUTES, ...EXTRA_ROUTES], shown, DEFAULT_ROUTE, SITE.name)
       : `Sign in · ${SITE.name}`;
     if (firstRender.current) {
       firstRender.current = false;
@@ -68,7 +84,7 @@ export default function App() {
       heading.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [view, open]);
+  }, [shown, open]);
 
   if (!open) {
     return (
@@ -87,9 +103,9 @@ export default function App() {
     );
   }
 
-  const Page = PAGES[view];
+  const Page = PAGES[shown];
   return (
-    <Layout view={view}>
+    <Layout view={shown} routes={menu}>
       <Page />
     </Layout>
   );

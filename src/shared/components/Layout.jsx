@@ -5,7 +5,9 @@ import { SITE } from '../data/site.js';
 import Footer from './Footer.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
-export default function Layout({ view, children }) {
+// `routes`: the side menu, already limited to what this person may open
+// (Analytics is for admins only; see App.jsx).
+export default function Layout({ view, routes = ROUTES, children }) {
   const auth = useAuth();
   return (
     <>
@@ -29,21 +31,6 @@ export default function Layout({ view, children }) {
             </h1>
           </div>
           <div className="mast-meta">
-            {SITE.chips.map((c) => (
-              <span key={c.text} className={c.kind ? 'chip ' + c.kind : 'chip'}>
-                {c.text}
-              </span>
-            ))}
-            <span className="chip">{SITE.updated}</span>
-            {auth.status !== 'unavailable' && (
-              <a
-                className="acc-link"
-                href="#analytics"
-                aria-current={view === 'analytics' ? 'page' : undefined}
-              >
-                {SITE.analytics}
-              </a>
-            )}
             {auth.status !== 'unavailable' && (
               <a
                 className="acc-link"
@@ -60,7 +47,7 @@ export default function Layout({ view, children }) {
       <div className="shell">
         <nav className="rail" aria-label="Hub sections">
           <ul>
-            {ROUTES.map((r, i) => (
+            {routes.map((r, i) => (
               <li key={r.id}>
                 <a href={'#' + r.id} aria-current={r.id === view ? 'page' : undefined}>
                   {r.label} <span className="n">{String(i + 1).padStart(2, '0')}</span>
