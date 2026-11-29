@@ -45,3 +45,11 @@ test('sign-up outcome: signed in, check email, or existing account', () => {
   assert.equal(signUpOutcome({ session: null, user: { identities: [{ id: 1 }] } }), 'checkEmail');
   assert.equal(signUpOutcome({ session: null, user: { identities: [] } }), 'exists');
 });
+
+test('a sign-up refused by the access list says so', () => {
+  assert.equal(authErrorCode({ message: 'Database error saving new user' }), 'notListed');
+  assert.equal(
+    authErrorCode({ message: 'This hub is invite-only. This email is not on the access list.' }),
+    'notListed',
+  );
+});

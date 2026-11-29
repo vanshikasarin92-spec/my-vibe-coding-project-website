@@ -3,6 +3,7 @@
 //   link back (?role=…&src=…#role), and "What's new" for people not signed in.
 // Run: npm run build && npm run preview (port 4173), then: node e2e/workflow.cjs [shots-dir]
 const { chromium } = require('playwright');
+const { signedIn, accessReply } = require('./_hub.cjs');
 const BASE = 'http://localhost:4173/';
 const SHOTS = process.argv[2];
 let pass = 0, fail = 0;
@@ -23,12 +24,15 @@ const LIVE_ITEM = {
   const open = async ({ news = 'live', init } = {}) => {
     const ctx = await b.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } });
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:4173' });
+    await signedIn(ctx); // the hub is invite-only
     if (init) await ctx.addInitScript(init);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errs.push(e.message));
     await p.route('**/rest/v1/**', (r) => {
+      if (accessReply(r)) return;
       const url = r.request().url();
       if (url.includes('/news_items')) return news === 'fail' ? r.abort('failed') : json(r, [LIVE_ITEM]);
+      if (url.includes('/profiles')) return json(r, null);
       return json(r, r.request().method() === 'GET' ? [] : null);
     });
     await p.route('**/auth/v1/**', (r) => json(r, {}, 401));
@@ -96,7 +100,7 @@ const LIVE_ITEM = {
   ok('ticket link: a saved role is not overwritten', (await p.textContent('#h-role')) === 'Product designer', await p.textContent('#h-role'));
   await ctx.close();
 
-  // 7. What's new, not signed in: last visit 1 Nov, live news has an item from 10 Nov
+  // 7. What's new on a return visit: last visit 1 Nov, live news has an item from 10 Nov
   const returning = () => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -105,7 +109,7 @@ const LIVE_ITEM = {
   ({ ctx, p } = await open({ init: returning }));
   await p.goto(BASE + '#role');
   await p.waitForSelector('#ra-ch');
-  ok('return visit (signed out): Welcome back screen', (await p.textContent('#v-role .eyebrow')).includes('Welcome back'));
+  ok('return visit: Welcome back screen', (await p.textContent('#v-role .eyebrow')).includes('Welcome back'));
   await p.waitForSelector('.ra-news li', { timeout: 10000 });
   ok("What's new: shows the item published in Supabase after the last visit", (await p.textContent('.ra-news')).includes('Test item: new guidance published in November'));
   ok("What's new: older bundled news is not repeated", (await p.$$('.ra-news li')).length === 1);

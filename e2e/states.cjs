@@ -1,8 +1,10 @@
 // Browser test for loading skeletons, inline errors with Retry, empty states with
 // Get started, pagination and last-write-wins.
 // Run: npm run build && npm run preview (port 4173), then: node e2e/states.cjs
-// Part 1 reads the live Supabase project; the rest stand in for Supabase's replies.
+// Supabase's replies are stood in for (the hub is invite-only, so the live
+// content can't be read anonymously): news and resources come from the data files.
 const { chromium } = require('playwright');
+const { signedIn, invitedBase, accessReply } = require('./_hub.cjs');
 const path = require('path');
 const BASE = 'http://localhost:4173/';
 const UID = '11111111-2222-4333-8444-555555555555';
@@ -17,19 +19,23 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   const { RES, ROLES } = await import(path.join(root, 'src/features/resource-library/data/resources.js'));
   const b = await chromium.launch({ proxy });
   const errs = [];
-  const fresh = async () => {
+  // The hub is invite-only: pages start signed in as an invited person, unless
+  // `out` (the tests that sign in through the form themselves).
+  const fresh = async ({ out = false } = {}) => {
     const ctx = await b.newContext({ ignoreHTTPSErrors: true });
+    if (!out) await signedIn(ctx);
     const p = await ctx.newPage();
+    await invitedBase(p);
     p.on('pageerror', (e) => errs.push(e.message));
     return { ctx, p };
   };
 
-  // 1. Live Supabase: content matches the data files; pagination works
+  // 1. Content from the database (stood in from the data files); pagination works
   let { ctx, p } = await fresh();
   await p.goto(BASE + '#news');
   await p.waitForSelector('#news-list', { timeout: 15000 });
   const firstPage = await p.$$eval('#news-list h3', (hs) => hs.map((h) => h.textContent));
-  ok('live news, page 1 = first 5 items of the data file, in order', JSON.stringify(firstPage) === JSON.stringify(NEWS.slice(0, 5).map((n) => n.title)));
+  ok('news, page 1 = first 5 items of the data file, in order', JSON.stringify(firstPage) === JSON.stringify(NEWS.slice(0, 5).map((n) => n.title)));
   ok('range text', (await p.textContent('.pager-range')).includes('1–5 of ' + NEWS.length));
   await p.click('.pager-num[aria-label="Page 3"]');
   const last = await p.$$eval('#news-list h3', (hs) => hs.map((h) => h.textContent));
@@ -45,7 +51,7 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   await p.click('button.toggle:has-text("All roles")').catch(() => {});
   await p.waitForSelector('.pager-range');
   const totalRes = RES.reduce((n, g) => n + g.items.length, 0);
-  ok('live library: 10 per page of ' + totalRes, (await p.textContent('.pager-range')).includes('1–10 of ' + totalRes));
+  ok('library: 10 per page of ' + totalRes, (await p.textContent('.pager-range')).includes('1–10 of ' + totalRes));
   const order = ROLES.filter((r) => r.id !== 'all').map((r) => r.id);
   const expectTitles = RES.flatMap((g) => g.items.map((it) => it[0]));
   const seen = [];
@@ -63,10 +69,11 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
 
   // 2. Slow source: skeleton first, then content
   ({ ctx, p } = await fresh());
-  await p.route('**/rest/v1/news_items**', async (r) => { await new Promise((res) => setTimeout(res, 2000)); r.continue(); });
+  await p.route('**/rest/v1/news_items**', async (r) => { await new Promise((res) => setTimeout(res, 2000)); r.fallback(); });
   await p.goto(BASE + '#news');
-  await p.waitForSelector('.skel');
-  ok('slow load shows a skeleton', (await p.getAttribute('.skel', 'aria-busy')) === 'true' && (await p.textContent('.skel [role=status]')) === 'Loading news…');
+  // (A brief "Checking your access…" skeleton comes first; wait for the news one.)
+  await p.waitForSelector('#v-news .skel');
+  ok('slow load shows a skeleton', (await p.getAttribute('#v-news .skel', 'aria-busy')) === 'true' && (await p.textContent('#v-news .skel [role=status]')) === 'Loading news…');
   await p.waitForSelector('#news-list', { timeout: 15000 });
   ok('skeleton replaced by content', !(await p.isVisible('.skel')));
   await ctx.close();
@@ -74,7 +81,7 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   // 3. Failure: inline error, Retry recovers, focus moves to the heading
   ({ ctx, p } = await fresh());
   let failNext = true;
-  await p.route('**/rest/v1/resource_groups**', (r) => (failNext ? r.abort('failed') : r.continue()));
+  await p.route('**/rest/v1/resource_groups**', (r) => (failNext ? r.abort('failed') : r.fallback()));
   await p.goto(BASE + '#resources');
   await p.waitForSelector('.state-error');
   ok('failed load shows inline error with Retry', (await p.getAttribute('.state-error', 'role')) === 'alert' && (await p.isVisible('.state-error button:has-text("Retry")')));
@@ -128,12 +135,13 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
     const writes = [];
     await p.route('**/auth/v1/token**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ access_token: 't', token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token: 'r', user: { id: UID, aud: 'authenticated', role: 'authenticated', email: 'pat@example.com', identities: [{ id: '1' }] } }) }));
     await p.route('**/rest/v1/**', (r) => {
+      if (accessReply(r)) return;
       const req = r.request(); const t = new URL(req.url()).pathname.split('/').pop();
       if (req.method() !== 'GET') { writes.push({ t, method: req.method(), body: req.postData() }); return r.fulfill({ status: 201, contentType: 'application/json', body: '[]' }); }
       if (t === 'profiles') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(account.profile) });
       if (t === 'action_completions') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(account.completions) });
       if (t === 'checklist_ticks') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(account.ticks) });
-      return r.continue();
+      return r.fallback();
     });
     await p.goto(BASE + '#account'); await p.waitForSelector('#acc-email');
     await p.fill('#acc-email', 'pat@example.com'); await p.fill('#acc-password', 'correct-horse-1');
@@ -141,13 +149,13 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
     return writes;
   };
 
-  ({ ctx, p } = await fresh());
+  ({ ctx, p } = await fresh({ out: true }));
   await signIn(p, { profile: { role_id: null, lang: 'en', library_role_id: null, client_updated_at: null }, completions: [], ticks: [] });
   await p.waitForSelector('#acc-saved ~ .state-empty, .state-empty', { timeout: 10000 });
   ok('account with nothing saved: Get started empty state', (await p.textContent('.state-empty-title')) === 'Nothing saved yet.' && (await p.getAttribute('.state-empty a', 'href')) === '#role');
   await ctx.close();
 
-  ({ ctx, p } = await fresh());
+  ({ ctx, p } = await fresh({ out: true }));
   // This browser chose Developer an hour ago and ticked d1 an hour ago...
   await p.goto(BASE + '#role');
   const hourAgo = Date.now() - 3600e3;

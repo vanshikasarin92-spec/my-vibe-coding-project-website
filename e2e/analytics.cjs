@@ -2,6 +2,7 @@
 // keyboard reading, and that test runs are not counted as visits.
 // Run: npm run build && npm run preview (port 4173), then: node e2e/analytics.cjs [shots-dir]
 const { chromium } = require('playwright');
+const { accessReply } = require('./_hub.cjs');
 const BASE = 'http://localhost:4173/';
 const SHOTS = process.argv[2];
 const UID = '11111111-2222-4333-8444-555555555555';
@@ -44,6 +45,7 @@ const EMPTY = { days: 30, current: { visitors: 0, page_views: 0, visits: 0, view
     const asked = [];
     await p.route('**/auth/v1/**', (r) => json(r, { access_token: 't', token_type: 'bearer', expires_in: 3600, expires_at: now() + 3600, refresh_token: 'r', user: USER }));
     await p.route('**/rest/v1/**', (r) => {
+      if (accessReply(r)) return;
       const req = r.request();
       const path = new URL(req.url()).pathname;
       if (req.method() !== 'GET') writes.push(path);
@@ -62,19 +64,19 @@ const EMPTY = { days: 30, current: { visitors: 0, page_views: 0, visits: 0, view
     await p.fill('#acc-email', 'pat@example.com');
     await p.fill('#acc-password', 'correct-horse-1');
     await p.click('button[type=submit]');
-    await p.waitForSelector('text=Signed in as', { timeout: 10000 });
+    await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
   };
 
-  // Signed out
+  // Signed out: the invite-only sign-in screen, not the page
   let { ctx, p, asked } = await setup((r, n) => json(r, FIG(n)));
   await p.goto(BASE + '#analytics');
-  await p.waitForSelector('#h-analytics');
-  ok('menu has Analytics', await p.isVisible('nav a[href="#analytics"]'));
-  ok('signed out: empty state with Get started → sign in', (await p.textContent('#v-analytics')).includes('Sign in to see analytics') && (await p.getAttribute('#v-analytics .state-empty a', 'href')) === '#account');
+  await p.waitForSelector('#h-account');
+  ok('signed out: sign-in screen instead of Analytics', (await p.textContent('#h-account')) === 'Sign in to Accessible by Default' && !(await p.isVisible('#h-analytics')) && !(await p.isVisible('nav.rail')));
   ok('signed out: figures never requested', asked.length === 0);
 
   // Signed in with data
   await signIn(p);
+  ok('menu has Analytics once signed in', await p.isVisible('nav a[href="#analytics"]'));
   await p.goto(BASE + '#analytics');
   await p.waitForSelector('.an-tiles');
   const tiles = await p.$$eval('.an-tiles .inv-tile', (ts) => Object.fromEntries(ts.map((t) => [t.dataset.tile, [t.querySelector('.inv-value').textContent, t.querySelector('.inv-note').textContent]])));

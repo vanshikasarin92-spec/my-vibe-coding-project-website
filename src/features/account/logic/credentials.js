@@ -19,6 +19,9 @@ export function authErrorCode(error) {
   const code = error.code || '';
   const msg = (error.message || '').toLowerCase();
   if (code === 'timeout') return 'network';
+  // The database refuses sign-ups for addresses not on the access list.
+  if (msg.includes('invite-only') || msg.includes('database error saving new user'))
+    return 'notListed';
   if (code === 'invalid_credentials' || msg.includes('invalid login credentials'))
     return 'badLogin';
   if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) return 'notConfirmed';

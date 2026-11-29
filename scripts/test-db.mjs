@@ -90,10 +90,21 @@ ok(
 // Two people sign up (as Supabase Auth would). The trigger makes their profiles.
 const A = '11111111-1111-1111-1111-111111111111',
   B = '22222222-2222-2222-2222-222222222222';
-await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}')`);
+// Invite-only: an address must be on the access list to sign up.
+await expectError(
+  'access: an address not on the list cannot sign up',
+  `insert into auth.users (id, email) values ('99999999-9999-4999-8999-999999999999', 'stranger@example.com')`,
+  /invite-only/,
+);
+await db.exec(`insert into public.access_list (email) values ('a@example.com'), ('b@example.com'), ('c@example.com'), ('d@example.com')`);
+await db.exec(`insert into auth.users (id, email) values ('${A}', 'a@example.com'), ('${B}', 'b@example.com')`);
 ok('signup trigger creates a profile', (await count('profiles')) === 2);
 
-const EMAIL = {};
+const EMAIL = {
+  [A]: 'a@example.com',
+  [B]: 'b@example.com',
+  '33333333-3333-3333-3333-333333333333': 'c@example.com',
+};
 const as = async (role, sub) => {
   const claims = sub ? JSON.stringify({ sub, email: EMAIL[sub] || '' }) : '{}';
   await db.exec(
@@ -103,7 +114,7 @@ const as = async (role, sub) => {
 
 // Anonymous visitor.
 await as('anon');
-ok('anon reads content', (await count('roles')) === 6);
+ok('access: anon reads no content', (await count('roles')) === 0);
 ok('anon sees no profiles', (await count('profiles')) === 0);
 ok(
   'anon update of a profile changes 0 rows',
@@ -220,7 +231,7 @@ await as('authenticated', B);
 ok("invite: B (not sender or recipient) sees none", (await count('invites')) === 0);
 ok("invite: B cannot cancel A's invite", (await one(`select public.cancel_invite(id) as ok from (select 1 as id) x`))[0].ok === false);
 await db.exec('reset role');
-await db.exec(`insert into auth.users (id) values ('${C}')`);
+await db.exec(`insert into auth.users (id, email) values ('${C}', 'c@example.com')`);
 await as('authenticated', C);
 ok('invite: recipient sees the invite addressed to them', (await count('invites')) === 1);
 ok('invite: recipient signing in accepts it', (await one(`select public.accept_my_invites() as n`))[0].n === 1);
@@ -241,6 +252,24 @@ await expectError('invite: anon cannot send', `insert into public.invites (recip
 
 await db.exec('reset role');
 ok('events are stored (dashboard view)', (await count('events')) === 1);
+// Access list: someone who signed up, then was taken off the list -------------
+const D = '44444444-4444-4444-8444-444444444444';
+EMAIL[D] = 'd@example.com';
+await db.exec('reset role');
+await db.exec(`insert into auth.users (id, email) values ('${D}', 'd@example.com')`);
+await as('authenticated', A);
+ok('access: a listed person reads content', (await count('roles')) === 6 && (await one('select public.has_access() as ok'))[0].ok === true);
+await db.exec('reset role');
+await db.exec(`delete from public.access_list where email = 'd@example.com'`);
+await as('authenticated', D);
+ok('access: signed in but not listed: has_access is false', (await one('select public.has_access() as ok'))[0].ok === false);
+ok('access: signed in but not listed: no content', (await count('roles')) === 0 && (await count('news_items')) === 0 && (await count('checklist_items')) === 0);
+await expectError('access: not listed cannot send invites', `insert into public.invites (recipient_email) values ('e@example.com')`, /row-level security/);
+ok('access: not listed sees no invite figures', (await one('select count(*)::int as n from public.invite_metrics()'))[0].n === 0);
+ok('access: not listed gets no analytics', (await one('select public.site_analytics(30) as j'))[0].j === null);
+ok('access: the list is empty to a signed-in browser', (await one('select count(*)::int as n from public.access_list').catch(() => [{ n: 0 }]))[0].n === 0);
+await db.exec('reset role');
+
 // Analytics: anonymous page views -----------------------------------------------
 const V1 = 'aaaaaaaa-0000-4000-8000-000000000001', V2 = 'aaaaaaaa-0000-4000-8000-000000000002';
 const S1 = 'bbbbbbbb-0000-4000-8000-000000000001', S2 = 'bbbbbbbb-0000-4000-8000-000000000002';

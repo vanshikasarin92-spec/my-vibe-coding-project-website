@@ -8,6 +8,9 @@ import { SITE } from './shared/data/site.js';
 import { pageTitle } from './shared/logic/navigation.js';
 import { useHashRoute } from './shared/hooks/useHashRoute.js';
 import { usePageTracking } from './shared/hooks/usePageTracking.js';
+import { useAccess } from './shared/hooks/useAccess.js';
+import { canSeeHub } from './shared/logic/access.js';
+import NoAccess from './features/account/NoAccess.jsx';
 import YourRole from './features/your-role/YourRole.jsx';
 import Overview from './features/overview/Overview.jsx';
 import News from './features/news/News.jsx';
@@ -44,11 +47,15 @@ const ROUTE_IDS = Object.keys(PAGES);
 
 export default function App() {
   const view = useHashRoute(ROUTE_IDS, DEFAULT_ROUTE);
-  usePageTracking(view); // anonymous page-view counts for #analytics
+  const access = useAccess(); // invite-only: signed in and on the access list
+  const open = canSeeHub(access.status);
+  usePageTracking(open ? view : 'signin'); // anonymous page-view counts for #analytics
   const firstRender = useRef(true);
 
   useEffect(() => {
-    document.title = pageTitle([...ROUTES, ...EXTRA_ROUTES], view, DEFAULT_ROUTE, SITE.name);
+    document.title = open
+      ? pageTitle([...ROUTES, ...EXTRA_ROUTES], view, DEFAULT_ROUTE, SITE.name)
+      : `Sign in · ${SITE.name}`;
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -60,7 +67,24 @@ export default function App() {
       heading.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [view]);
+  }, [view, open]);
+
+  if (!open) {
+    return (
+      <Layout view="signin" gated>
+        {access.status === 'signed-out' ? (
+          <Account gate />
+        ) : (
+          <NoAccess
+            status={access.status}
+            reason={access.reason}
+            email={access.email}
+            onRetry={access.retry}
+          />
+        )}
+      </Layout>
+    );
+  }
 
   const Page = PAGES[view];
   return (

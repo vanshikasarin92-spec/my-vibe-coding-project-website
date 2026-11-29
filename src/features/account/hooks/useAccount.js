@@ -2,6 +2,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth, authActions } from '../../../shared/hooks/useAuth.jsx';
 import { loadUserData } from '../../../shared/lib/userData.js';
+import { session } from '../../../shared/lib/storage.js';
+
+// Logging out swaps the hub for the sign-in screen (a new form), so the
+// "logged out" notice is handed over through session storage, once.
+const LOGGED_OUT = 'abd-logged-out';
+function takeLoggedOut() {
+  if (session.get(LOGGED_OUT) !== '1') return null;
+  session.set(LOGGED_OUT, '');
+  return { kind: 'loggedOut' };
+}
 import { validateCredentials, authErrorCode, signUpOutcome } from '../logic/credentials.js';
 
 export function useAccount() {
@@ -10,7 +20,7 @@ export function useAccount() {
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
-  const [notice, setNotice] = useState(null); // { kind: 'checkEmail', email } | { kind: 'loggedOut' }
+  const [notice, setNotice] = useState(takeLoggedOut); // { kind: 'checkEmail', email } | { kind: 'loggedOut' }
   const [saved, setSaved] = useState({ status: 'idle', data: null });
   const [reload, setReload] = useState(0);
   const userId = auth.user ? auth.user.id : null;
@@ -72,6 +82,7 @@ export function useAccount() {
     setBusy(true);
     await authActions.logOut();
     setBusy(false);
+    session.set(LOGGED_OUT, '1');
     setNotice({ kind: 'loggedOut' });
   }
 

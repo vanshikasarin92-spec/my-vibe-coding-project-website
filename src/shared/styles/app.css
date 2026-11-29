@@ -1937,3 +1937,9 @@ footer.site {
 .ra-dod-list li + li {
   margin-top: var(--sp-1);
 }
+
+/* Invite-only gate: no side menu, the form centred in the content column */
+.shell-gated {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+}

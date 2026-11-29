@@ -2,6 +2,7 @@
 // Supabase's replies are stood in for, including replies that never come.
 // Run: npm run build && npm run preview (port 4173), then: node e2e/resilience.cjs
 const { chromium } = require('playwright');
+const { accessReply } = require('./_hub.cjs');
 const BASE = 'http://localhost:4173/';
 const UID = '11111111-2222-4333-8444-555555555555';
 const REF = 'hclfejkgjdidbxaevtcp';
@@ -29,6 +30,7 @@ const hang = () => {}; // a route handler that never answers
     const invites = [];
     await p.route('**/auth/v1/**', (r) => json(r, { access_token: 't', token_type: 'bearer', expires_in: 3600, expires_at: now() + 3600, refresh_token: 'r', user: USER }));
     await p.route('**/rest/v1/**', async (r) => {
+      if (accessReply(r)) return;
       const req = r.request();
       const path = new URL(req.url()).pathname;
       log.push(req.method() + ' ' + path);
@@ -58,7 +60,7 @@ const hang = () => {}; // a route handler that never answers
     await p.fill('#acc-email', 'pat@example.com');
     await p.fill('#acc-password', 'correct-horse-1');
     await p.click('button[type=submit]');
-    await p.waitForSelector('text=Signed in as', { timeout: 10000 });
+    await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
     return { log, invites };
   };
 
@@ -74,9 +76,9 @@ const hang = () => {}; // a route handler that never answers
   ok('hung log-in: submit button is usable again', !(await p.isDisabled('button[type=submit]')));
   await p.unroute('**/auth/v1/token**');
   await p.route('**/auth/v1/**', (r) => json(r, { access_token: 't', token_type: 'bearer', expires_in: 3600, expires_at: now() + 3600, refresh_token: 'r', user: USER }));
-  await p.route('**/rest/v1/**', (r) => json(r, r.request().method() === 'GET' ? [] : null));
+  await p.route('**/rest/v1/**', (r) => accessReply(r) || json(r, r.request().method() === 'GET' ? [] : null));
   await p.click('.acc-errors button:has-text("Retry")');
-  await p.waitForSelector('text=Signed in as', { timeout: 10000 });
+  await p.waitForSelector('#v-account >> text=Signed in as', { timeout: 10000 });
   ok('Retry signs in once the network is back', true);
   await ctx.close();
 
@@ -91,7 +93,7 @@ const hang = () => {}; // a route handler that never answers
   t0 = Date.now();
   await p.goto(BASE + '#invites');
   await p.waitForSelector('.state-error button:has-text("Retry")', { timeout: 12000 });
-  ok('hung sign-in check: Invites shows an inline error with Retry, not endless loading', true, `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  ok('hung sign-in check: inline error with Retry, not endless loading', true, `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   ok('error says what happened', (await p.textContent('.state-error')).includes("couldn't check whether you're signed in"));
   await ctx.close();
 

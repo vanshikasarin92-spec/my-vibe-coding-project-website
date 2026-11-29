@@ -3,6 +3,7 @@
 // Part 2 hits the live Supabase project with a wrong password (creates nothing).
 // Part 3 stands in for Supabase's replies and checks every request is scoped to the user.
 const { chromium } = require('playwright');
+const { accessReply } = require('./_hub.cjs');
 const BASE = 'http://localhost:4173/';
 const UID = '11111111-2222-4333-8444-555555555555';
 let pass = 0, fail = 0;
@@ -12,12 +13,12 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   const errs = [];
   const track = (p) => { p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/400|401|Failed to load resource/.test(m.text())) errs.push(m.text()); }); };
 
-  // 1. Signed out: header link, form, validation (no network needed)
+  // 1. Signed out: the invite-only sign-in screen, form, validation (no network needed)
   let ctx = await b.newContext({ ignoreHTTPSErrors: true }); let p = await ctx.newPage(); track(p);
-  await p.goto(BASE + '#role'); await p.waitForSelector('#h-role');
-  ok('header shows Sign in', (await p.textContent('.acc-link[href="#account"]')).trim() === 'Sign in');
-  await p.click('.acc-link[href="#account"]'); await p.waitForSelector('#h-account');
-  ok('account page title', (await p.title()).startsWith('Your account'));
+  await p.goto(BASE + '#role'); await p.waitForSelector('#h-account');
+  ok('signed out: sign-in screen instead of the hub', (await p.textContent('#h-account')) === 'Sign in to Accessible by Default' && !(await p.isVisible('#h-role')));
+  ok('signed out: no menu and no header links', !(await p.isVisible('nav.rail')) && (await p.$$('header .acc-link')).length === 0);
+  ok('tab title says Sign in', (await p.title()).startsWith('Sign in'));
   await p.click('button[type=submit]');
   await p.waitForSelector('.acc-errors');
   ok('empty submit: error summary has focus', await p.waitForFunction(() => document.activeElement.classList.contains('acc-errors'), null, { timeout: 2000 }).then(() => true, () => false));
@@ -47,6 +48,7 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
     user: { id: UID, aud: 'authenticated', role: 'authenticated', email: 'pat@example.com', identities: [{ id: '1' }] } }) }));
   await p.route('**/auth/v1/logout**', r => r.fulfill({ status: 204, body: '' }));
   await p.route('**/rest/v1/**', async r => {
+    if (accessReply(r)) return;
     const req = r.request(); const u = new URL(req.url());
     sent.push({ method: req.method(), table: u.pathname.split('/').pop(), query: u.search, body: req.postData() });
     if (req.method() === 'GET') {
@@ -97,6 +99,32 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   await p.goto(BASE + '#account'); await p.waitForSelector('text=Log out'); await p.click('text=Log out');
   await p.waitForSelector('#acc-email');
   ok('log out returns to the form with a notice', (await p.textContent('.acc-notice')).includes('logged out'));
+  await ctx.close();
+
+  // 4. Signed in, but not on the access list: no hub, a way to check again or log out
+  ctx = await b.newContext({ ignoreHTTPSErrors: true }); p = await ctx.newPage(); track(p);
+  let listed = false;
+  const nowS = Math.floor(Date.now() / 1000);
+  await p.route('**/auth/v1/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    access_token: 'test-token', token_type: 'bearer', expires_in: 3600, expires_at: nowS + 3600, refresh_token: 'r',
+    user: { id: UID, aud: 'authenticated', role: 'authenticated', email: 'stranger@example.com', identities: [{ id: '1' }] } }) }));
+  const asked = [];
+  await p.route('**/rest/v1/**', r => {
+    const u = r.request().url();
+    if (u.includes('/rpc/has_access')) return r.fulfill({ status: 200, contentType: 'application/json', body: String(listed) });
+    if (r.request().method() === 'GET') asked.push(new URL(u).pathname.split('/').pop());
+    return r.fulfill({ status: 200, contentType: 'application/json', body: r.request().method() === 'GET' ? '[]' : 'null' });
+  });
+  await p.goto(BASE + '#news'); await p.waitForSelector('#acc-email');
+  await p.fill('#acc-email', 'stranger@example.com'); await p.fill('#acc-password', 'correct-horse-1');
+  await p.click('button[type=submit]');
+  await p.waitForSelector('#h-gate:has-text("don\'t have access")', { timeout: 10000 });
+  ok('not on the list: "no access" screen naming their email', (await p.textContent('#v-gate, main')).includes('stranger@example.com'));
+  ok('not on the list: no menu, no hub content, no content requested', !(await p.isVisible('nav.rail')) && !(await p.isVisible('#h-news')) && !asked.includes('news_items'), asked.join());
+  listed = true;
+  await p.click('button:has-text("Check again")');
+  await p.waitForSelector('#h-news', { timeout: 10000 });
+  ok('added to the list: Check again opens the hub on the page they asked for', await p.isVisible('nav.rail'));
   ok('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(`\n${pass} passed, ${fail} failed`);

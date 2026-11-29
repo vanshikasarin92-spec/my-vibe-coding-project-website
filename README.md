@@ -173,3 +173,12 @@ The **Analytics** page (`#analytics`, signed-in only) shows visitors, page views
 - **Links back:** someone with no saved role lands on the linked role; a saved role is kept. The query is removed from the address after it's read.
 - **What's new** works without signing in (the last visit is kept in the browser) and now reads the live news in Supabase, falling back to the bundled news if Supabase can't be reached.
 - Text: `src/features/your-role/data/tickets.js`. Rules: `src/features/your-role/logic/ticket.js`.
+
+## Invite-only access
+
+The hub is private: only people on the access list can use it.
+
+- **Who's on the list:** the `access_list` table in Supabase. Add someone in the Supabase dashboard (Table editor → `access_list` → Insert row, email in lower case) or with SQL: `insert into public.access_list (email, note) values ('name@example.com', 'Why');`. Remove them by deleting the row. Never commit real addresses to this repository: it's public.
+- **What it blocks:** sign-up for any address not on the list (a trigger on `auth.users`); reading any content table, invite figures or analytics without access (`has_access()` in every policy). Visitors see only the sign-in screen; people signed in but not listed see "You don't have access yet" with Check again.
+- **Limit:** the static text built into the site's JavaScript (role guidance, checklists) can still be read by someone who downloads the site's files. Content that must stay private belongs in the database, behind the access check.
+- Migration: `supabase/migrations/20261129000600_access_list.sql`. Rules: `src/shared/logic/access.js`.

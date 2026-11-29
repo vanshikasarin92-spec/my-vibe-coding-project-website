@@ -7,7 +7,8 @@ import AuthForm from './components/AuthForm.jsx';
 import SavedSummary from './components/SavedSummary.jsx';
 import { ErrorState } from '../../shared/components/StateViews.jsx';
 
-export default function Account() {
+// `gate`: shown as the hub's sign-in screen (invite-only), not the account page.
+export default function Account({ gate = false }) {
   const {
     auth,
     mode,
@@ -70,8 +71,8 @@ export default function Account() {
   return (
     <section className="view" id="v-account" aria-labelledby="h-account">
       <div className="view-head">
-        <h2 id="h-account">{copy.heading}</h2>
-        <p className="lede">{copy.intro}</p>
+        <h2 id="h-account">{gate ? copy.gateHeading : copy.heading}</h2>
+        <p className="lede">{gate ? copy.gateIntro : copy.intro}</p>
       </div>
       <p className="acc-notice" role="status">
         {notice && notice.kind === 'checkEmail' ? copy.checkEmail(notice.email) : ''}
