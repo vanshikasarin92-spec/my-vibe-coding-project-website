@@ -37,14 +37,15 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   const firstPage = await p.$$eval('#news-list h3', (hs) => hs.map((h) => h.textContent));
   ok('news, page 1 = first 5 items of the data file, in order', JSON.stringify(firstPage) === JSON.stringify(NEWS.slice(0, 5).map((n) => n.title)));
   ok('range text', (await p.textContent('.pager-range')).includes('1–5 of ' + NEWS.length));
-  await p.click('.pager-num[aria-label="Page 3"]');
+  const lastPage = Math.ceil(NEWS.length / 5);
+  await p.click(`.pager-num[aria-label="Page ${lastPage}"]`);
   const last = await p.$$eval('#news-list h3', (hs) => hs.map((h) => h.textContent));
-  ok('page 3 shows the last item', JSON.stringify(last) === JSON.stringify(NEWS.slice(10).map((n) => n.title)));
+  ok('last page shows the last items', JSON.stringify(last) === JSON.stringify(NEWS.slice((lastPage - 1) * 5).map((n) => n.title)));
   ok('page change moves focus to the heading', (await focusedId(p)) === 'h-news');
-  ok('current page marked', (await p.getAttribute('.pager-num[aria-current=page]', 'aria-label')) === 'Page 3');
+  ok('current page marked', (await p.getAttribute('.pager-num[aria-current=page]', 'aria-label')) === `Page ${lastPage}`);
   ok('Next disabled on last page', await p.isDisabled('.pager button:has-text("Next")'));
   const src = await p.$$eval('#news-list .src-line a', (as) => as.map((a) => a.getAttribute('href')));
-  ok('news sources come through in order', JSON.stringify(src) === JSON.stringify(NEWS.slice(10).flatMap((n) => n.sources.map((s) => s.href))));
+  ok('news sources come through in order', JSON.stringify(src) === JSON.stringify(NEWS.slice((lastPage - 1) * 5).flatMap((n) => n.sources.map((s) => s.href))));
 
   await p.goto(BASE + '#resources');
   await p.waitForSelector('.res-group', { timeout: 15000 });
@@ -113,10 +114,7 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   await p.unroute('**/rest/v1/news_items**');
   await p.route('**/rest/v1/news_items**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ id: 1, published_on: '2026-09-02', date_label: '2 Sep 2026', topic_id: 'canada', tag: 'Canada', title: 'Only item', body: 'b', means_lead: 'For us:', means: 'm', sources_label: 'Source:', news_sources: [] }]) }));
   await p.goto(BASE + '#news'); await p.waitForSelector('#news-list');
-  await p.click('.toggles button:has-text("Mobile")');
-  ok('empty topic: says which topic, offers Show all topics', (await p.textContent('.state-empty-title')).includes('No news on') && (await p.isVisible('.state-empty button:has-text("Show all topics")')));
-  await p.click('.state-empty button:has-text("Show all topics")');
-  ok('Show all topics restores the list', await p.isVisible('#news-list'));
+  ok('topics with no news are not offered as filters', !(await p.isVisible('.toggles button:has-text("Mobile")')) && (await p.isVisible('.toggles button:has-text("Canada")')));
   await ctx.close();
 
   // 6. Checklists: empty state, Get started focuses the first item

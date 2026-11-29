@@ -137,3 +137,7 @@ export const PLATFORMS = [
       'Accessibility Scanner · Espresso `AccessibilityChecks` in CI · TalkBack in English and French · Voice Access · Switch Access · maximum display and font size',
   },
 ];
+
+// Shown under every "Test with" list.
+export const TEST_WITH_NOTE =
+  "Based on WCAG success criteria, Apple's and Google's own accessibility guidance for their platforms, and industry research and best practice.";

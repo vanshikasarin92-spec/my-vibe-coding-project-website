@@ -13,7 +13,6 @@ import { canSeeHub, routesFor, allowedView, afterSignIn } from './shared/logic/a
 import NoAccess from './features/account/NoAccess.jsx';
 import SignInScreen from './features/account/SignInScreen.jsx';
 import YourRole from './features/your-role/YourRole.jsx';
-import Overview from './features/overview/Overview.jsx';
 import News from './features/news/News.jsx';
 import Standards from './features/standards/Standards.jsx';
 import Platforms from './features/platforms/Platforms.jsx';
@@ -28,7 +27,6 @@ import Analytics from './features/analytics/Analytics.jsx';
 
 const PAGES = {
   role: YourRole,
-  start: Overview,
   news: News,
   standards: Standards,
   platforms: Platforms,

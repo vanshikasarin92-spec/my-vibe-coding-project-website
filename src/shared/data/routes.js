@@ -1,7 +1,6 @@
 // Section order for the side menu. Each id is also the URL hash (#role, #news, …).
 export const ROUTES = [
   { id: 'role', label: 'Your role' },
-  { id: 'start', label: 'Overview' },
   { id: 'news', label: 'Latest news' },
   { id: 'standards', label: 'Standards & law' },
   { id: 'platforms', label: 'Web & mobile guides' },

@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { NEWS_FILTERS } from './data/news.js';
-import { newsByTopic } from './logic/filterNews.js';
+import { newsByTopic, filtersWithNews } from './logic/filterNews.js';
 import { useNewsData } from './hooks/useNewsData.js';
 import { paginate, pageNumbers } from '../../shared/logic/paginate.js';
 import {
@@ -105,7 +105,7 @@ export default function News() {
       </div>
 
       <div className="toggles" role="group" aria-label="Filter news by topic">
-        {NEWS_FILTERS.map((f) => (
+        {filtersWithNews(NEWS_FILTERS, all).map((f) => (
           <button
             key={f.id}
             type="button"

@@ -76,7 +76,7 @@ const EMPTY = { days: 30, current: { visitors: 0, page_views: 0, visits: 0, view
 
   // Signed in with data
   await signIn(p);
-  ok('menu has Analytics once signed in', await p.isVisible('nav a[href="#analytics"]'));
+  ok('menu has Analytics once signed in', await p.waitForSelector('nav a[href="#analytics"]', { timeout: 8000 }).then(() => true, () => false));
   await p.goto(BASE + '#analytics');
   await p.waitForSelector('.an-tiles');
   const tiles = await p.$$eval('.an-tiles .inv-tile', (ts) => Object.fromEntries(ts.map((t) => [t.dataset.tile, [t.querySelector('.inv-value').textContent, t.querySelector('.inv-note').textContent]])));

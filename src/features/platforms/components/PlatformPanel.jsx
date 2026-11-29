@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import RichText from '../../../shared/components/RichText.jsx';
+import { TEST_WITH_NOTE } from '../data/platforms.js';
 
 // One platform tab's content: design and build lists, key APIs, references, test setup.
 export default function PlatformPanel({ platform }) {
@@ -48,6 +49,7 @@ export default function PlatformPanel({ platform }) {
         <p className="small">
           <RichText text={platform.testWith} />
         </p>
+        <p className="small muted">{TEST_WITH_NOTE}</p>
       </div>
     </>
   );
