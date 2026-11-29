@@ -47,6 +47,17 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   const src = await p.$$eval('#news-list .src-line a', (as) => as.map((a) => a.getAttribute('href')));
   ok('news sources come through in order', JSON.stringify(src) === JSON.stringify(NEWS.slice((lastPage - 1) * 5).flatMap((n) => n.sources.map((s) => s.href))));
 
+  // News and research tabs on one page
+  ok('one page: Latest news and research', (await p.textContent('#h-news')) === 'Latest news and research' && (await p.getAttribute('#t-news', 'aria-selected')) === 'true');
+  await p.click('#t-research');
+  ok('Research tab shows the studies (no role yet: all, with a prompt to pick one)', await p.isVisible('#h-research-all') && (await p.$$('#p-research .card')).length >= 10);
+  await p.keyboard.press('ArrowLeft');
+  ok('arrow keys switch tabs', (await p.getAttribute('#t-news', 'aria-selected')) === 'true' && (await p.evaluate(() => document.activeElement.id)) === 't-news');
+  await p.evaluate(() => localStorage.setItem('abd-profile', JSON.stringify({ role: 'qa', lang: 'en', actions: {}, lastVisit: Date.now() })));
+  await p.goto(BASE + '#research'); await p.waitForSelector('#p-research:not([hidden])');
+  ok('#research opens the Research tab, menu on Latest news & research', (await p.getAttribute('#t-research', 'aria-selected')) === 'true' && (await p.getAttribute('nav a[href="#news"]', 'aria-current')) === 'page');
+  ok('QA analyst: their research first, then More research', (await p.textContent('#h-research-mine')).includes('QA analyst') && (await p.textContent('#p-research .card h4')) === 'How much automated testing catches' && await p.isVisible('#h-research-rest'));
+  ok('no separate Research & data menu item', !(await p.isVisible('nav a[href="#research"]')));
   await p.goto(BASE + '#resources');
   await p.waitForSelector('.res-group', { timeout: 15000 });
   await p.click('button.toggle:has-text("All roles")').catch(() => {});

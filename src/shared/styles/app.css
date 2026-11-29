@@ -817,6 +817,9 @@ td.num {
 .card p {
   font-size: var(--s-sm);
 }
+.card h4 {
+  font-size: var(--s-lg);
+}
 .card .meta {
   font-size: var(--s-xs);
   color: var(--muted);

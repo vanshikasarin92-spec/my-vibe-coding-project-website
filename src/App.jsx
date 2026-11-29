@@ -13,12 +13,11 @@ import { canSeeHub, routesFor, allowedView, afterSignIn } from './shared/logic/a
 import NoAccess from './features/account/NoAccess.jsx';
 import SignInScreen from './features/account/SignInScreen.jsx';
 import YourRole from './features/your-role/YourRole.jsx';
-import News from './features/news/News.jsx';
+import News, { NewsResearchTab } from './features/news/News.jsx';
 import Standards from './features/standards/Standards.jsx';
 import Platforms from './features/platforms/Platforms.jsx';
 import Checklists from './features/checklists/Checklists.jsx';
 import Testing from './features/testing/Testing.jsx';
-import Research from './features/research/Research.jsx';
 import Trends from './features/trends/Trends.jsx';
 import ResourceLibrary from './features/resource-library/ResourceLibrary.jsx';
 import Account from './features/account/Account.jsx';
@@ -32,7 +31,7 @@ const PAGES = {
   platforms: Platforms,
   checklists: Checklists,
   testing: Testing,
-  research: Research,
+  research: NewsResearchTab,
   trends: Trends,
   resources: ResourceLibrary,
   account: Account,
@@ -43,6 +42,10 @@ const PAGES = {
 // Hash routing (#role, #news, …) keeps links from the original hub working and
 // needs no server configuration.
 const ROUTE_IDS = Object.keys(PAGES);
+
+// The menu item to highlight: a page reached from another one's tab (Research)
+// highlights that page.
+const menuItem = (id) => (EXTRA_ROUTES.find((r) => r.id === id) || {}).menu || id;
 
 export default function App() {
   const view = useHashRoute(ROUTE_IDS, DEFAULT_ROUTE);
@@ -103,7 +106,7 @@ export default function App() {
 
   const Page = PAGES[shown];
   return (
-    <Layout view={shown} routes={menu}>
+    <Layout view={menuItem(shown)} routes={menu}>
       <Page />
     </Layout>
   );

@@ -1,7 +1,12 @@
-// Latest news with a topic filter and pagination. Items load from Supabase
+// Latest news and research: two tabs (WAI-ARIA tabs pattern).
+// News: a topic filter and pagination; items load from Supabase
 // (./hooks/useNewsData) with loading, error and empty states; filter rule in ./logic.
+// Research: studies for the person's role first (../research).
+// `tab` is the tab to open on: #news opens News, #research opens Research.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { tabIndexForKey } from '../../shared/logic/navigation.js';
+import ResearchPanel from '../research/ResearchPanel.jsx';
 import { NEWS_FILTERS } from './data/news.js';
 import { newsByTopic, filtersWithNews } from './logic/filterNews.js';
 import { useNewsData } from './hooks/useNewsData.js';
@@ -14,8 +19,21 @@ import {
 } from '../../shared/components/StateViews.jsx';
 
 const PAGE_SIZE = 5;
+const TABS = [
+  { id: 'news', label: 'News' },
+  { id: 'research', label: 'Research' },
+];
 
-export default function News() {
+export default function News({ tab = 'news' }) {
+  const [active, setActive] = useState(tab);
+  const tabRefs = useRef({});
+  function onTabKey(e, i) {
+    const next = tabIndexForKey(e.key, i, TABS.length);
+    if (next === null) return;
+    e.preventDefault();
+    setActive(TABS[next].id);
+    tabRefs.current[TABS[next].id]?.focus();
+  }
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
   const news = useNewsData();
@@ -97,31 +115,75 @@ export default function News() {
   return (
     <section className="view" id="v-news" aria-labelledby="h-news">
       <div className="view-head">
-        <h2 id="h-news">Latest news</h2>
-        <p className="lede">
-          The developments from the past year that change how we design, build or test. Newest
-          first.
-        </p>
+        <h2 id="h-news">Latest news and research</h2>
       </div>
-
-      <div className="toggles" role="group" aria-label="Filter news by topic">
-        {filtersWithNews(NEWS_FILTERS, all).map((f) => (
+      <div className="tablist" role="tablist" aria-label="News or research">
+        {TABS.map((t, i) => (
           <button
-            key={f.id}
-            type="button"
-            className="toggle"
-            aria-pressed={filter === f.id}
-            onClick={() => {
-              setFilter(f.id);
-              setPage(1);
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[t.id] = el;
             }}
+            className="tab"
+            role="tab"
+            id={'t-' + t.id}
+            aria-controls={'p-' + t.id}
+            aria-selected={active === t.id}
+            tabIndex={active === t.id ? 0 : -1}
+            onClick={() => setActive(t.id)}
+            onKeyDown={(e) => onTabKey(e, i)}
           >
-            {f.label}
+            {t.label}
           </button>
         ))}
       </div>
 
-      {body}
+      <div
+        className="panel"
+        role="tabpanel"
+        id="p-news"
+        aria-labelledby="t-news"
+        tabIndex={0}
+        hidden={active !== 'news'}
+      >
+        <p className="lede">
+          The developments from the past year that change how we design, build or test. Newest
+          first.
+        </p>
+        <div className="toggles" role="group" aria-label="Filter news by topic">
+          {filtersWithNews(NEWS_FILTERS, all).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="toggle"
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                setFilter(f.id);
+                setPage(1);
+              }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        {body}
+      </div>
+
+      <div
+        className="panel"
+        role="tabpanel"
+        id="p-research"
+        aria-labelledby="t-research"
+        tabIndex={0}
+        hidden={active !== 'research'}
+      >
+        <ResearchPanel />
+      </div>
     </section>
   );
+}
+
+// #research opens the same page on the Research tab.
+export function NewsResearchTab() {
+  return <News tab="research" />;
 }
