@@ -148,7 +148,7 @@ export const STANDARDS = {
     {
       name: 'WCAG 3',
       href: 'https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/',
-      what: 'Next-generation guidelines with Bronze/Silver/Gold conformance.',
+      what: 'Next-generation guidelines with Bronze/Silver/Gold conformance and more weight on cognitive needs. No conformance work yet: start with plain-language reviews in English and French, and fewer steps in key flows.',
       status: 'Working Draft',
       level: 'info',
       bar: 'Not usable for conformance',
@@ -203,7 +203,7 @@ export const STANDARDS = {
     {
       name: 'Apple Accessibility Nutrition Labels',
       href: 'https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels',
-      what: 'App Store disclosure of supported features.',
+      what: 'App Store disclosure of supported features. The per-feature audit doubles as evidence for ACA app assessments.',
       status: 'Optional; will become required',
       level: 'warn',
       bar: 'All common tasks completable per feature',
@@ -213,7 +213,7 @@ export const STANDARDS = {
 };
 
 export const WCAG22_ADDED = {
-  note: "These six criteria are in our build target but not yet in the WCAG 2.1 baseline of CAN/ASC-EN 301 549:2024. Canada Post's 2026–2028 plan lists a WCAG 2.2 strategy as in progress.",
+  note: "These six criteria are in our build target but not yet in the WCAG 2.1 baseline of CAN/ASC-EN 301 549:2024. Canada Post's 2026–2028 plan lists a WCAG 2.2 strategy as in progress. Track them separately, so reports can show both the ACA baseline (WCAG 2.1 AA) and our target.",
   criteria: [
     {
       sc: '2.4.11 · AA',

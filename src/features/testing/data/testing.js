@@ -73,6 +73,10 @@ export const PRACTICES = [
     text: 'Tab through the feature. Turn on the screen reader and complete the main task without looking. Zoom to 200% or set the largest text. Toggle reduced motion and dark mode.',
   },
   {
+    title: 'AI-generated UI',
+    text: "AI builds UI faster than teams can check it. Put accessibility rules in coding-assistant instructions, component libraries and CI gates, and keep human keyboard and screen reader passes. Treat AI output like a new contributor's pull request.",
+  },
+  {
     title: 'Test with disabled users',
     text: "Canada Post's plan targets usability testing with people with disabilities on 97% of digital products by 2028. Include screen reader, magnification, voice control and cognitive-disability participants.",
   },

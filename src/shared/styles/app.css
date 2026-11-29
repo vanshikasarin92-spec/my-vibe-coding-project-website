@@ -824,30 +824,6 @@ td.num {
   font-size: var(--s-xs);
   color: var(--muted);
 }
-.trend {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--sp-4) var(--sp-8);
-  padding: var(--sp-5) 0;
-  border-top: 1px solid var(--line);
-}
-.trend h3 {
-  font-size: var(--s-md);
-  grid-column: 1 / -1;
-}
-.trend .lbl {
-  font-size: var(--s-xs);
-  font-weight: var(--w-med);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  display: block;
-  margin-bottom: var(--sp-1);
-}
-.trend p {
-  font-size: var(--s-sm);
-}
-
 /* Resource library */
 .lib-controls {
   display: grid;
@@ -1354,7 +1330,6 @@ td.num {
   .cols2,
   .cards,
   .res-groups,
-  .trend,
   .org-plan {
     grid-template-columns: minmax(0, 1fr);
   }

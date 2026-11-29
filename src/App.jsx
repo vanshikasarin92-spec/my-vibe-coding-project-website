@@ -18,7 +18,6 @@ import Standards from './features/standards/Standards.jsx';
 import Platforms from './features/platforms/Platforms.jsx';
 import Checklists from './features/checklists/Checklists.jsx';
 import Testing from './features/testing/Testing.jsx';
-import Trends from './features/trends/Trends.jsx';
 import ResourceLibrary from './features/resource-library/ResourceLibrary.jsx';
 import Account from './features/account/Account.jsx';
 import Invites from './features/invites/Invites.jsx';
@@ -32,7 +31,6 @@ const PAGES = {
   checklists: Checklists,
   testing: Testing,
   research: NewsResearchTab,
-  trends: Trends,
   resources: ResourceLibrary,
   account: Account,
   invites: Invites,

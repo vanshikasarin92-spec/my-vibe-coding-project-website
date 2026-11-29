@@ -6,7 +6,6 @@ export const ROUTES = [
   { id: 'platforms', label: 'Web & mobile guides' },
   { id: 'checklists', label: 'Checklists' },
   { id: 'testing', label: 'Testing & tools' },
-  { id: 'trends', label: 'Trends' },
   { id: 'resources', label: 'Resource library' },
   { id: 'invites', label: 'Invites', admin: true },
   { id: 'analytics', label: 'Analytics', admin: true }, // admins only
