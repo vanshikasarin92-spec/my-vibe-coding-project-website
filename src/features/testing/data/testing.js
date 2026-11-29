@@ -85,3 +85,13 @@ export const PRACTICES = [
     },
   },
 ];
+
+// What to test with on each platform (moved here from the Web & mobile guides).
+export const TEST_SETUP = [
+  { id: 'web', label: 'Web', items: 'axe or Lighthouse in CI · keyboard only · NVDA + Firefox or Chrome · JAWS + Chrome · VoiceOver + Safari · 200% text and 400% zoom · screen reader set to French for French pages' },
+  { id: 'ios', label: 'iOS & iPadOS', items: 'Accessibility Inspector · XCUITest `performAccessibilityAudit()` in CI · VoiceOver in English and French · Voice Control · Switch Control · largest Dynamic Type size · Full Keyboard Access on iPad' },
+  { id: 'android', label: 'Android', items: 'Accessibility Scanner · Espresso `AccessibilityChecks` in CI · TalkBack in English and French · Voice Access · Switch Access · maximum display and font size' },
+];
+
+export const TEST_SETUP_NOTE =
+  "Based on WCAG success criteria, Apple's and Google's own accessibility guidance for their platforms, and industry research and best practice.";

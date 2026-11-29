@@ -66,7 +66,7 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   await p.waitForSelector('#h-role', { timeout: 10000 });
   ok('signing in from the account page lands on Your role', (await p.evaluate(() => location.hash)) === '#role');
   ok('header has only the account link', (await p.$$('header .acc-link')).length === 1 && (await p.$$('header .chip')).length === 0);
-  ok('admin sees Analytics in the menu', await p.isVisible('nav a[href="#analytics"]'));
+  ok('admin sees Analytics and Invites in the menu', (await p.isVisible('nav a[href="#analytics"]')) && (await p.isVisible('nav a[href="#invites"]')));
   await p.goto(BASE + '#account');
   await p.waitForSelector('.acc-saved', { timeout: 10000 });
   const summary = (await p.innerText('.acc-saved')).replace(/\s+/g, ' ');
@@ -133,6 +133,9 @@ const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FA
   ok('not an admin: no Analytics in the menu', !(await p.isVisible('nav a[href="#analytics"]')));
   await p.goto(BASE + '#analytics'); await p.waitForTimeout(800);
   ok('not an admin: the Analytics address shows Your role instead', (await p.isVisible('#h-role')) && !(await p.isVisible('#h-analytics')));
+  ok('not an admin: no Invites in the menu', !(await p.isVisible('nav a[href="#invites"]')));
+  await p.goto(BASE + '#invites'); await p.waitForTimeout(800);
+  ok('not an admin: the Invites address shows Your role instead', (await p.isVisible('#h-role')) && !(await p.isVisible('#v-invites')));
   ok('no page errors', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(`\n${pass} passed, ${fail} failed`);

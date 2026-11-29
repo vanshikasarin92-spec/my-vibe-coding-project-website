@@ -217,6 +217,12 @@ const C = '33333333-3333-3333-3333-333333333333';
 EMAIL[A] = 'a@example.com';
 EMAIL[B] = 'b@example.com';
 EMAIL[C] = 'c@example.com';
+// Invites are admins only: B (listed, not an admin) can't send or see figures; A is made an admin.
+await as('authenticated', B);
+await expectError('invite: a non-admin cannot send invites', `insert into public.invites (recipient_email) values ('c@example.com')`, /row-level security/);
+ok('invite: a non-admin sees no invite figures', (await one('select count(*)::int as n from public.invite_metrics()'))[0].n === 0);
+await db.exec('reset role');
+await db.exec(`update public.access_list set is_admin = true where email = 'a@example.com'`);
 await as('authenticated', A);
 await db.exec(`insert into public.invites (recipient_email, sender_email, status) values ('  C@Example.com ', 'fake@evil.test', 'accepted')`);
 const inv = (await one(`select sender_id, sender_email, recipient_email, status from public.invites`))[0];
@@ -235,9 +241,10 @@ await db.exec(`insert into auth.users (id, email) values ('${C}', 'c@example.com
 await as('authenticated', C);
 ok('invite: recipient sees the invite addressed to them', (await count('invites')) === 1);
 ok('invite: recipient signing in accepts it', (await one(`select public.accept_my_invites() as n`))[0].n === 1);
-m = (await one(`select * from public.invite_metrics()`))[0];
-ok('metrics: accepted 1, acceptance 100%, my_sent 0 for C', Number(m.accepted) === 1 && Number(m.acceptance_rate) === 100 && Number(m.my_sent) === 0, JSON.stringify(m));
+ok('invite: the recipient (not an admin) sees no figures', (await one('select count(*)::int as n from public.invite_metrics()'))[0].n === 0);
 await as('authenticated', A);
+m = (await one(`select * from public.invite_metrics()`))[0];
+ok('metrics: accepted 1, acceptance 100%, mine accepted 1', Number(m.accepted) === 1 && Number(m.acceptance_rate) === 100 && Number(m.my_accepted) === 1, JSON.stringify(m));
 ok('invite: an accepted invite cannot be cancelled', (await one(`select public.cancel_invite(id) as ok from public.invites where recipient_email = 'c@example.com'`))[0].ok === false);
 await db.exec(`insert into public.invites (recipient_email) values ('d@example.com')`);
 ok('invite: sender cancels a pending invite', (await one(`select public.cancel_invite(id) as ok from public.invites where recipient_email = 'd@example.com'`))[0].ok === true);

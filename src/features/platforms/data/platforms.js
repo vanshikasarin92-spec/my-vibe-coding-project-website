@@ -49,8 +49,6 @@ export const PLATFORMS = [
         href: 'https://design.canadapost-postescanada.ca/en/mercury/home.page',
       },
     ],
-    testWith:
-      'axe or Lighthouse in CI · keyboard only · NVDA + Firefox or Chrome · JAWS + Chrome · VoiceOver + Safari · 200% text and 400% zoom · screen reader set to French for French pages',
   },
   {
     id: 'ios',
@@ -91,8 +89,6 @@ export const PLATFORMS = [
         href: 'https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels',
       },
     ],
-    testWith:
-      'Accessibility Inspector · XCUITest `performAccessibilityAudit()` in CI · VoiceOver in English and French · Voice Control · Switch Control · largest Dynamic Type size · Full Keyboard Access on iPad',
   },
   {
     id: 'android',
@@ -133,11 +129,7 @@ export const PLATFORMS = [
         href: 'https://m3.material.io/foundations/designing/overview',
       },
     ],
-    testWith:
-      'Accessibility Scanner · Espresso `AccessibilityChecks` in CI · TalkBack in English and French · Voice Access · Switch Access · maximum display and font size',
   },
 ];
 
 // Shown under every "Test with" list.
-export const TEST_WITH_NOTE =
-  "Based on WCAG success criteria, Apple's and Google's own accessibility guidance for their platforms, and industry research and best practice.";

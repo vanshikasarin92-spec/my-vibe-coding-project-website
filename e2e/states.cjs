@@ -58,6 +58,12 @@ const focusedId = (p) => p.evaluate(() => document.activeElement && document.act
   ok('#research opens the Research tab, menu on Latest news & research', (await p.getAttribute('#t-research', 'aria-selected')) === 'true' && (await p.getAttribute('nav a[href="#news"]', 'aria-current')) === 'page');
   ok('QA analyst: their research first, then More research', (await p.textContent('#h-research-mine')).includes('QA analyst') && (await p.textContent('#p-research .card h4')) === 'How much automated testing catches' && await p.isVisible('#h-research-rest'));
   ok('no separate Research & data menu item', !(await p.isVisible('nav a[href="#research"]')));
+  // Test with: on Testing & tools, not on the platform guides
+  await p.goto(BASE + '#testing'); await p.waitForSelector('#h-test-setup');
+  const setup = await p.$$eval('[data-platform]', (cs) => cs.map((c) => [c.querySelector('h4').textContent, c.querySelectorAll('li').length]));
+  ok('Testing & tools: Test with for Web, iOS & iPadOS and Android, with the note', JSON.stringify(setup.map((x) => x[0])) === '["Web","iOS & iPadOS","Android"]' && setup.every((x) => x[1] >= 5) && (await p.textContent('#v-testing')).includes('industry research and best practice'), JSON.stringify(setup));
+  await p.goto(BASE + '#platforms'); await p.waitForSelector('#h-platforms');
+  ok('Web & mobile guides: no Test with section', !(await p.textContent('#v-platforms')).includes('Test with'));
   await p.goto(BASE + '#resources');
   await p.waitForSelector('.res-group', { timeout: 15000 });
   await p.click('button.toggle:has-text("All roles")').catch(() => {});

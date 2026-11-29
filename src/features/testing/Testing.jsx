@@ -1,7 +1,7 @@
-import { TOOLS, PRACTICES } from './data/testing.js';
+import { TOOLS, PRACTICES, TEST_SETUP, TEST_SETUP_NOTE } from './data/testing.js';
 import RichText from '../../shared/components/RichText.jsx';
 
-// Testing & tools: toolkit table and testing practices.
+// Testing & tools: toolkit table, what to test with on each platform, and testing practices.
 export default function Testing() {
   return (
     <section className="view" id="v-testing" aria-labelledby="h-testing">
@@ -37,10 +37,29 @@ export default function Testing() {
           </tbody>
         </table>
       </div>
+      <div className="block">
+        <h3 id="h-test-setup">Test with, by platform</h3>
+        <div className="cards">
+          {TEST_SETUP.map((p) => (
+            <div key={p.id} className="card" data-platform={p.id}>
+              <h4>{p.label}</h4>
+              <ul className="list small">
+                {p.items.split(' · ').map((item) => (
+                  <li key={item}>
+                    <RichText text={item} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="small muted">{TEST_SETUP_NOTE}</p>
+      </div>
+      <h3 id="h-practices">Testing practices</h3>
       <div className="cards">
         {PRACTICES.map((p) => (
           <div key={p.title} className="card">
-            <h3>{p.title}</h3>
+            <h4>{p.title}</h4>
             <p>{p.text}</p>
             {p.link && (
               <p className="meta">
