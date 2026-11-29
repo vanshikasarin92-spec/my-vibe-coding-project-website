@@ -7,6 +7,17 @@ export function daysUntil(isoDate, now = Date.now()) {
   return Math.max(0, Math.ceil((Date.parse(isoDate + 'T00:00:00Z') - now) / DAY));
 }
 
+// Whole calendar months from now until an ISO date (YYYY-MM-DD, UTC). A month
+// only counts once its day is reached: 28 Nov 2026 → 5 Dec 2027 is 12 months.
+// Never negative.
+export function monthsUntil(isoDate, now = Date.now()) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const n = new Date(now);
+  let months = (y - n.getUTCFullYear()) * 12 + (m - 1 - n.getUTCMonth());
+  if (d < n.getUTCDate()) months -= 1;
+  return Math.max(0, months);
+}
+
 // Whole days since a timestamp. Never negative.
 export function daysSince(ts, now = Date.now()) {
   return Math.max(0, Math.round((now - ts) / DAY));

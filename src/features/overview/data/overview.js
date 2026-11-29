@@ -3,8 +3,8 @@
 export const BUILD_STANDARD = {
   eyebrow: 'What we build to',
   statement:
-    'Every new feature conforms to ==CAN/ASC-EN 301 549==, with web and app content built to ==WCAG 2.2 AA==.',
-  note: "The Accessible Canada Act's digital regulations require conformance with CAN/ASC-EN 301 549:2024. That edition uses WCAG 2.1 AA for web content and adds requirements for software, video players, documentation and support. WCAG 2.2 AA contains all of 2.1 AA plus six newer criteria, so building to 2.2 AA meets the WCAG part of the Canadian standard and keeps us ready for its next edition.",
+    'Required: ==CAN/ASC-EN 301 549:2024==, which includes ==WCAG 2.1 AA==. Our build target: ==WCAG 2.2 AA==.',
+  note: "Under the amended Accessible Canada Regulations (SOR/2025-255), federal public sector organizations, including Crown corporations, must make web pages they create or update conform to the current CAN/ASC-EN 301 549 from 5 Dec 2027, and mobile apps and digital documents from 5 Dec 2028. The 2024 edition includes WCAG 2.1 Level AA and adds requirements for software, video players, documentation and support. WCAG 2.2 AA keeps every 2.1 AA criterion except 4.1.1 Parsing, which is now obsolete, and adds six more, so building to 2.2 AA meets today's WCAG requirement with room to spare. The regulations also accept a newer ETSI EN 301 549, and V4.1.1 moves to WCAG 2.2 AA.",
 };
 
 export const POUR = [

@@ -1,7 +1,7 @@
 // Unit tests for shared logic. Run all tests with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, daysUntil, daysSince, formatDate } from './dates.js';
+import { DAY, daysUntil, monthsUntil, daysSince, formatDate } from './dates.js';
 import { viewFromHash, pageTitle, tabIndexForKey } from './navigation.js';
 
 const NOW = Date.parse('2026-11-12T12:00:00Z');
@@ -26,4 +26,14 @@ test('routing and tab keys', () => {
   );
   assert.equal(tabIndexForKey('ArrowLeft', 0, 3), 2);
   assert.equal(tabIndexForKey('Enter', 0, 3), null);
+});
+
+test('months until a deadline count whole calendar months', () => {
+  const at = (iso) => Date.parse(iso + 'T12:00:00Z');
+  assert.equal(monthsUntil('2027-12-05', at('2026-11-28')), 12);
+  assert.equal(monthsUntil('2027-12-05', at('2026-12-05')), 12);
+  assert.equal(monthsUntil('2027-12-05', at('2026-12-06')), 11);
+  assert.equal(monthsUntil('2027-12-05', at('2027-11-20')), 0);
+  assert.equal(monthsUntil('2027-12-05', at('2028-01-01')), 0);
+  assert.equal(monthsUntil('2028-12-05', at('2026-11-28')), 24);
 });

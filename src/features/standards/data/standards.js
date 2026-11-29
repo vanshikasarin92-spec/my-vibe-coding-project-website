@@ -26,7 +26,7 @@ export const FACT_CHECK = {
   heading: 'Fact check: is WCAG 2.2 the ACA standard? No.',
   points: [
     'The standard the regulations reference is CAN/ASC-EN 301 549. Its current edition reflects **WCAG 2.1**, not 2.2.',
-    'WCAG 2.2 AA is our **build target**. It includes every WCAG 2.1 AA criterion, so meeting it satisfies the WCAG portion of the Canadian standard.',
+    'WCAG 2.2 AA is our **build target**. It includes every WCAG 2.1 AA criterion except the obsolete 4.1.1 Parsing, so meeting it satisfies the WCAG portion of the Canadian standard.',
     'Meeting WCAG 2.2 AA alone does **not** satisfy CAN/ASC-EN 301 549. The standard also covers software and user preferences (clause 11), video caption and audio description controls (clause 7), two-way voice and real-time text (clause 6), and documentation and support services (clause 12).',
     "Europe's EN 301 549 V4.1.1 (September 2026) moved to WCAG 2.2. Accessibility Standards Canada has not announced when, or whether, it will adopt that edition.",
   ],

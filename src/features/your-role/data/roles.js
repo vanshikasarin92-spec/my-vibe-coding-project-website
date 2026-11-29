@@ -25,7 +25,7 @@ export const RA_T = {
     kicker: 'Your role',
     otherLangLabel: 'Français',
     otherLang: 'fr',
-    countdown: 'days until the first Accessible Canada Act digital deadline',
+    countdown: 'months until the first Accessible Canada Act digital deadline',
     countdownSub:
       '5 Dec 2027 · new and updated web pages, federal public sector (Accessible Canada Regulations, amended Dec 2025)',
     ask: "What's your role?",
@@ -63,15 +63,15 @@ export const RA_T = {
     retry: 'Try again',
     syncFail:
       "Couldn't save to your account. Your progress is kept in this browser; Try again sends it now.",
-    daysTo: 'days to 5 Dec 2027',
+    monthsTo: 'months to 5 Dec 2027',
     fewer: function (f) {
-      return f + (f === 1 ? ' fewer than' : ' fewer than') + ' at your last visit';
+      return f + (f === 1 ? ' month' : ' months') + ' fewer than at your last visit';
     },
     yourReqs: 'See everything that applies to you',
     allDone: "You've done both actions for your role.",
     allDoneSub: 'Run the release checklist before your next release.',
     left: function (n) {
-      return n + ' days left';
+      return n === 0 ? 'Less than a month left' : n === 1 ? '1 month left' : n + ' months left';
     },
     req: 'WCAG 2.1 · required',
     target: 'WCAG 2.2 · our target',
@@ -86,8 +86,7 @@ export const RA_T = {
     kicker: 'Votre rôle',
     otherLangLabel: 'English',
     otherLang: 'en',
-    countdown:
-      "jours avant la première échéance numérique de la Loi canadienne sur l'accessibilité",
+    countdown: "mois avant la première échéance numérique de la Loi canadienne sur l'accessibilité",
     countdownSub:
       "5 déc. 2027 · pages Web nouvelles et mises à jour, secteur public fédéral (Règlement canadien sur l'accessibilité, modifié en déc. 2025)",
     ask: 'Quel est votre rôle' + NB + '?',
@@ -131,15 +130,15 @@ export const RA_T = {
     retry: 'Réessayer',
     syncFail:
       'Impossible d’enregistrer dans votre compte. Votre progression est conservée dans ce navigateur ; « Réessayer » l’envoie maintenant.',
-    daysTo: 'jours avant le 5 déc. 2027',
+    monthsTo: 'mois avant le 5 déc. 2027',
     fewer: function (f) {
-      return f + " de moins qu'à votre dernière visite";
+      return f + " mois de moins qu'à votre dernière visite";
     },
     yourReqs: "Voir tout ce qui s'applique à vous",
     allDone: 'Vous avez fait les deux actions de votre rôle.',
     allDoneSub: 'Passez la liste de vérification de version avant votre prochaine version.',
     left: function (n) {
-      return 'Encore ' + n + ' jours';
+      return n === 0 ? "Moins d'un mois" : 'Encore ' + n + ' mois';
     },
     req: 'WCAG 2.1 · obligatoire',
     target: 'WCAG 2.2 · notre cible',

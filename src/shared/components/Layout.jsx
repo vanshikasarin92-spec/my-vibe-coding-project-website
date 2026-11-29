@@ -2,7 +2,6 @@
 
 import { ROUTES } from '../data/routes.js';
 import { SITE } from '../data/site.js';
-import Footer from './Footer.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
 // `routes`: the side menu, already limited to what this person may open
@@ -60,7 +59,6 @@ export default function Layout({ view, routes = ROUTES, children }) {
 
         <main id="main" tabIndex={-1}>
           {children}
-          <Footer />
         </main>
       </div>
     </>

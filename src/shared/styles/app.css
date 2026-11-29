@@ -961,33 +961,6 @@ td.num {
   color: var(--muted);
 }
 
-footer.site {
-  border-top: 1px solid var(--line);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-5);
-  display: grid;
-  gap: var(--sp-2);
-  font-size: var(--s-xs);
-  color: var(--muted);
-}
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-4);
-}
-.swatches span {
-  display: inline-flex;
-  gap: var(--sp-2);
-  align-items: center;
-}
-.swatches i {
-  width: var(--sp-4);
-  height: var(--sp-4);
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  display: inline-block;
-}
-
 /* Your role */
 .ra {
   display: grid;

@@ -16,7 +16,7 @@ import { TICKET_T, RA_DOD, RA_COPY_KIND } from './data/tickets.js';
 import { hubLink, roleFromSearch, detailLines, ticketText, checklistText } from './logic/ticket.js';
 import ActionCard from './components/ActionCard.jsx';
 import LanguageSwitch from './components/LanguageSwitch.jsx';
-import { daysUntil, daysSince, formatDate, formatDayMonth } from '../../shared/logic/dates.js';
+import { monthsUntil, formatDate, formatDayMonth } from '../../shared/logic/dates.js';
 import { copyText } from '../../shared/lib/clipboard.js';
 
 // Your role (PRD: the hub's default route, #role). This file only chooses which
@@ -94,7 +94,11 @@ export default function YourRole() {
   const id = profile && profile.role;
   const r = id ? RA_R[id][lang] : null;
   const acts = actionsFor(profile);
-  const days = { y2027: daysUntil(ACA_DEADLINES.y2027), y2028: daysUntil(ACA_DEADLINES.y2028) };
+  // Time left to each ACA deadline, in whole months.
+  const months = {
+    y2027: monthsUntil(ACA_DEADLINES.y2027),
+    y2028: monthsUntil(ACA_DEADLINES.y2028),
+  };
   const fmt = (ts) => formatDate(ts, t.months);
   const L = TICKET_T[lang];
   const base = window.location.origin + window.location.pathname;
@@ -144,7 +148,7 @@ export default function YourRole() {
       <RolePicker
         t={t}
         roles={RA_IDS.map((rid) => ({ id: rid, ...RA_R[rid][lang] }))}
-        daysLeft={days.y2027}
+        monthsLeft={months.y2027}
         onPick={(rid) => {
           pickRole(rid, lang);
           setOpen({});
@@ -159,7 +163,7 @@ export default function YourRole() {
         t={t}
         r={r}
         roleId={id}
-        days={days}
+        months={months}
         open={open}
         onToggle={(key, i) => {
           setOpen({ ...open, [key]: !open[key] });
@@ -237,8 +241,10 @@ export default function YourRole() {
           RA_PLURAL[lang][id],
           formatDayMonth(profile.prevVisit, t.months),
         )}
-        daysLeft={days.y2027}
-        fewerDays={daysSince(profile.prevVisit)}
+        monthsLeft={months.y2027}
+        fewerMonths={
+          profile.prevVisit ? monthsUntil(ACA_DEADLINES.y2027, profile.prevVisit) - months.y2027 : 0
+        }
         fmt={fmt}
         onChangeRole={() => go('picker')}
         onRetry={() => {

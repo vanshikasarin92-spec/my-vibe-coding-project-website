@@ -9,8 +9,8 @@ export default function WelcomeBack({
   prevVisit,
   news,
   emptyMessage,
-  daysLeft,
-  fewerDays,
+  monthsLeft,
+  fewerMonths,
   fmt,
   onChangeRole,
   onRetry,
@@ -74,10 +74,10 @@ export default function WelcomeBack({
         </div>
         <div className="ra-side">
           <div className="ra-count">
-            <span className="num">{daysLeft}</span>
+            <span className="num">{monthsLeft}</span>
             <span className="txt">
-              <b>{t.daysTo}</b>
-              <span>{fewerDays > 0 ? t.fewer(fewerDays) : ''}</span>
+              <b>{t.monthsTo}</b>
+              <span>{fewerMonths > 0 ? t.fewer(fewerMonths) : ''}</span>
             </span>
           </div>
         </div>

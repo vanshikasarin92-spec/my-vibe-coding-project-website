@@ -1,9 +1,9 @@
-// PRD screen: Role view (R3, R4). A role's view: the criteria that apply, deadlines with days left, and the Do card.
+// PRD screen: Role view (R3, R4). A role's view: the criteria that apply, deadlines with months left, and the Do card.
 export default function RoleView({
   t,
   r,
   roleId,
-  days,
+  months,
   open,
   onToggle,
   onChangeRole,
@@ -66,14 +66,14 @@ export default function RoleView({
               <li>
                 <span>
                   <b>{t.y27}</b>
-                  <span className="left">{t.left(days.y2027)}</span>
+                  <span className="left">{t.left(months.y2027)}</span>
                 </span>
                 <span>{r.d27}</span>
               </li>
               <li>
                 <span>
                   <b>{t.y28}</b>
-                  <span className="left">{t.left(days.y2028)}</span>
+                  <span className="left">{t.left(months.y2028)}</span>
                 </span>
                 <span>{r.d28}</span>
               </li>

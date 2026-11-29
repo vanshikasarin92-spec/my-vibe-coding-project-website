@@ -1,5 +1,5 @@
 // PRD screen: Role picker (R1). First screen: "What's your role?" with six role cards and the ACA countdown.
-export default function RolePicker({ t, roles, daysLeft, onPick, languageSwitch }) {
+export default function RolePicker({ t, roles, monthsLeft, onPick, languageSwitch }) {
   return (
     <>
       <div className="ra-top">
@@ -7,7 +7,7 @@ export default function RolePicker({ t, roles, daysLeft, onPick, languageSwitch 
         {languageSwitch}
       </div>
       <div className="ra-count">
-        <span className="num">{daysLeft}</span>
+        <span className="num">{monthsLeft}</span>
         <span className="txt">
           <b>{t.countdown}</b>
           <span>{t.countdownSub}</span>
